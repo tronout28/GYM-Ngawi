@@ -177,11 +177,18 @@ public class BSTMember {
             node.setRight(hapusRekursif(node.getRight(), key));
         } else {
             if (node.getLeft() == null && node.getRight() == null) {
+                node.setData(null);
                 return null;
             } else if (node.getLeft() == null) {
-                return node.getRight();
+                NodeMember pengganti = node.getRight();
+                node.setRight(null);
+                node.setData(null);
+                return pengganti;
             } else if (node.getRight() == null) {
-                return node.getLeft();
+                NodeMember pengganti = node.getLeft();
+                node.setLeft(null);
+                node.setData(null);
+                return pengganti;
             } else {
                 NodeMember pengganti = cariNodeMin(node.getRight());
                 node.setKey(pengganti.getKey());
