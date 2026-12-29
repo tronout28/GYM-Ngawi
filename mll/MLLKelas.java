@@ -115,6 +115,7 @@ public class MLLKelas {
         } else {
             prev.setNext(curr.getNext());
         }
+        curr.setKelas(null);
         curr.setNext(null);
         return true;
     }
