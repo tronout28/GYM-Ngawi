@@ -5,71 +5,45 @@ import model.Member;
 public class BSTMember {
     private NodeMember root;
 
-    /*
-     * I.S. Objek BSTMember belum terbentuk.
-     * F.S. Terbentuk objek BSTMember kosong dengan root bernilai null.
-     */
+    // Inisialisasi BST kosong
     public BSTMember() {
         this.root = null;
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan node akar (root) dari BST, atau null jika BST kosong.
-     */
+    // Mengambil node root
     public NodeMember getRoot() {
         return root;
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan true jika BST kosong (root == null), atau false jika tidak kosong.
-     */
+    // Mengecek apakah BST kosong
     public boolean isEmpty() {
         return root == null;
     }
 
-    /*
-     * I.S. BSTMember terdefinisi dan nomorMember diberikan.
-     * F.S. Mengembalikan NodeMember yang key-nya cocok dengan nomorMember (tanpa spasi tepi
-     *      dan tidak peka huruf besar/kecil), atau null jika nomorMember null, kosong,
-     *      atau tidak ditemukan di BST.
-     */
+    // Mencari node berdasarkan nomor member (iteratif dengan while)
     public NodeMember cariNode(String nomorMember) {
-        if (nomorMember == null) {
+        if (nomorMember == null || nomorMember.trim().isEmpty()) {
             return null;
         }
+
         String key = nomorMember.trim();
-        if (key.isEmpty()) {
-            return null;
+        NodeMember current = root;
+        boolean ketemu = false;
+
+        while (current != null && !ketemu) {
+            int cmp = key.compareToIgnoreCase(current.getKey());
+            if (cmp == 0) {
+                ketemu = true;
+            } else if (cmp < 0) {
+                current = current.getLeft();
+            } else {
+                current = current.getRight();
+            }
         }
-        return cariNodeRekursif(root, key);
+        return current;
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null) dan key pencarian tidak kosong.
-     * F.S. Mengembalikan NodeMember yang memiliki key sesuai secara rekursif,
-     *      atau null jika tidak ditemukan pada subtree tersebut.
-     */
-    private NodeMember cariNodeRekursif(NodeMember node, String key) {
-        if (node == null) {
-            return null;
-        }
-        int hasilBanding = key.compareToIgnoreCase(node.getKey());
-        if (hasilBanding == 0) {
-            return node;
-        } else if (hasilBanding < 0) {
-            return cariNodeRekursif(node.getLeft(), key);
-        } else {
-            return cariNodeRekursif(node.getRight(), key);
-        }
-    }
-
-    /*
-     * I.S. BSTMember terdefinisi dan nomorMember diberikan.
-     * F.S. Mengembalikan objek Member jika ditemukan di BST, atau null jika nomorMember
-     *      null, kosong, atau tidak ditemukan.
-     */
+    // Mencari data Member berdasarkan nomor member (dipakai FiturMember)
     public Member search(String nomorMember) {
         NodeMember hasil = cariNode(nomorMember);
         if (hasil == null) {
@@ -78,144 +52,108 @@ public class BSTMember {
         return hasil.getData();
     }
 
-    /*
-     * I.S. BSTMember terdefinisi dan nomorMember diberikan.
-     * F.S. Jika member ditemukan dan berstatus aktif, statusAktif member diubah menjadi false
-     *      dan mengembalikan true. Jika nomorMember null/kosong, tidak ditemukan, atau sudah
-     *      nonaktif, BST tidak berubah dan mengembalikan false.
-     */
+    // Menonaktifkan status member (dipakai FiturMember)
     public boolean nonaktifkanMember(String nomorMember) {
         Member member = search(nomorMember);
-        if (member == null) {
-            return false;
-        }
-        if (!member.isStatusAktif()) {
+        if (member == null || !member.isStatusAktif()) {
             return false;
         }
         member.setStatusAktif(false);
         return true;
     }
 
-    /*
-     * I.S. BSTMember terdefinisi dan objek member diberikan.
-     * F.S. Jika member valid, nomor member tidak null/kosong, dan key belum ada di BST,
-     *      node baru disisipkan sesuai aturan BST dan mengembalikan true. Jika tidak,
-     *      BST tidak berubah dan mengembalikan false.
-     */
+    // Menambahkan member baru ke BST (iteratif dengan while)
     public boolean insert(Member member) {
-        if (member == null) {
+        if (member == null || member.getNomorMember() == null || member.getNomorMember().trim().isEmpty()) {
             return false;
         }
-        if (member.getNomorMember() == null) {
-            return false;
-        }
+
         String key = member.getNomorMember().trim();
-        if (key.isEmpty()) {
+        NodeMember baru = new NodeMember(key, member);
+
+        if (root == null) {
+            root = baru;
+            return true;
+        }
+
+        NodeMember current = root;
+        NodeMember parent = null;
+        boolean duplikat = false;
+
+        while (current != null && !duplikat) {
+            parent = current;
+            int cmp = key.compareToIgnoreCase(current.getKey());
+            if (cmp == 0) {
+                duplikat = true;
+            } else if (cmp < 0) {
+                current = current.getLeft();
+            } else {
+                current = current.getRight();
+            }
+        }
+
+        if (duplikat) {
             return false;
         }
-        if (cariNode(key) != null) {
-            return false;
+
+        if (key.compareToIgnoreCase(parent.getKey()) < 0) {
+            parent.setLeft(baru);
+        } else {
+            parent.setRight(baru);
         }
-        root = insertRekursif(root, key, member);
         return true;
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null), key belum ada di subtree,
-     *      dan objek member valid.
-     * F.S. Node baru dengan key dan data member tersisipkan pada posisi BST yang tepat
-     *      dan mengembalikan akar subtree yang diperbarui.
-     */
-    private NodeMember insertRekursif(NodeMember node, String key, Member member) {
-        if (node == null) {
-            return new NodeMember(key, member);
-        }
-        int hasilBanding = key.compareToIgnoreCase(node.getKey());
-        if (hasilBanding < 0) {
-            node.setLeft(insertRekursif(node.getLeft(), key, member));
-        } else if (hasilBanding > 0) {
-            node.setRight(insertRekursif(node.getRight(), key, member));
-        }
-        return node;
-    }
-
-    /*
-     * I.S. BSTMember terdefinisi dan nomorMember diberikan.
-     * F.S. Jika node dengan key yang cocok ditemukan, node tersebut dihapus dari BST dengan
-     *      menjaga sifat BST (kasus 0 anak, 1 anak, atau 2 anak) dan mengembalikan true.
-     *      Jika nomorMember null/kosong atau tidak ditemukan, BST tidak berubah dan
-     *      mengembalikan false.
-     */
+    // Menghapus node member dari BST berdasarkan nomor member
     public boolean hapus(String nomorMember) {
-        if (nomorMember == null) {
+        if (cariNode(nomorMember) == null) {
             return false;
         }
-        String key = nomorMember.trim();
-        if (key.isEmpty()) {
-            return false;
-        }
-        if (cariNode(key) == null) {
-            return false;
-        }
-        root = hapusRekursif(root, key);
+        root = hapusRekursif(root, nomorMember.trim());
         return true;
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null) dan key yang akan dihapus diberikan.
-     * F.S. Node dengan key yang cocok dihapus dari subtree (menangani kasus daun, satu anak,
-     *      dan dua anak dengan in-order successor) lalu mengembalikan akar subtree baru.
-     */
+    // Rekursi hapus untuk kasus daun, satu anak, dan dua anak
     private NodeMember hapusRekursif(NodeMember node, String key) {
         if (node == null) {
             return null;
         }
-        int hasilBanding = key.compareToIgnoreCase(node.getKey());
-        if (hasilBanding < 0) {
+
+        int cmp = key.compareToIgnoreCase(node.getKey());
+        if (cmp < 0) {
             node.setLeft(hapusRekursif(node.getLeft(), key));
-        } else if (hasilBanding > 0) {
-            node.setRight(hapusRekursif(node.getRight(), key));
-        } else {
-            if (node.getLeft() == null && node.getRight() == null) {
-                node.setData(null);
-                return null;
-            } else if (node.getLeft() == null) {
-                NodeMember pengganti = node.getRight();
-                node.setRight(null);
-                node.setData(null);
-                return pengganti;
-            } else if (node.getRight() == null) {
-                NodeMember pengganti = node.getLeft();
-                node.setLeft(null);
-                node.setData(null);
-                return pengganti;
-            } else {
-                NodeMember pengganti = cariNodeMin(node.getRight());
-                node.setKey(pengganti.getKey());
-                node.setData(pengganti.getData());
-                node.setRight(hapusRekursif(node.getRight(), pengganti.getKey()));
-            }
+            return node;
         }
+        if (cmp > 0) {
+            node.setRight(hapusRekursif(node.getRight(), key));
+            return node;
+        }
+
+        // Kasus 1 (daun) dan Kasus 2 (satu anak)
+        if (node.getLeft() == null) {
+            return node.getRight();
+        }
+        if (node.getRight() == null) {
+            return node.getLeft();
+        }
+
+        // Kasus 3 (dua anak): ganti dengan node terkecil di subtree kanan
+        NodeMember pengganti = cariNodeMin(node.getRight());
+        node.setKey(pengganti.getKey());
+        node.setData(pengganti.getData());
+        node.setRight(hapusRekursif(node.getRight(), pengganti.getKey()));
         return node;
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Menampilkan seluruh data member secara in-order (kiri, akar, kanan),
-     *      atau mencetak "(BST kosong)" jika BST kosong.
-     */
+    // Traversal in-order: kiri - akar - kanan
     public void inOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            inOrderRekursif(root);
+            return;
         }
+        inOrderRekursif(root);
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null).
-     * F.S. Menampilkan isi seluruh node pada subtree secara in-order.
-     */
     private void inOrderRekursif(NodeMember node) {
         if (node != null) {
             inOrderRekursif(node.getLeft());
@@ -224,23 +162,15 @@ public class BSTMember {
         }
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Menampilkan seluruh data member secara pre-order (akar, kiri, kanan),
-     *      atau mencetak "(BST kosong)" jika BST kosong.
-     */
+    // Traversal pre-order: akar - kiri - kanan
     public void preOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            preOrderRekursif(root);
+            return;
         }
+        preOrderRekursif(root);
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null).
-     * F.S. Menampilkan isi seluruh node pada subtree secara pre-order.
-     */
     private void preOrderRekursif(NodeMember node) {
         if (node != null) {
             cetakNode(node);
@@ -249,23 +179,15 @@ public class BSTMember {
         }
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Menampilkan seluruh data member secara post-order (kiri, kanan, akar),
-     *      atau mencetak "(BST kosong)" jika BST kosong.
-     */
+    // Traversal post-order: kiri - kanan - akar
     public void postOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            postOrderRekursif(root);
+            return;
         }
+        postOrderRekursif(root);
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null).
-     * F.S. Menampilkan isi seluruh node pada subtree secara post-order.
-     */
     private void postOrderRekursif(NodeMember node) {
         if (node != null) {
             postOrderRekursif(node.getLeft());
@@ -274,117 +196,73 @@ public class BSTMember {
         }
     }
 
-    /*
-     * I.S. Parameter node terdefinisi dan tidak null.
-     * F.S. Informasi member pada node (nomor member, nama, jenis paket, masa aktif,
-     *      dan status Aktif/Nonaktif) tercetak ke layar.
-     */
+    // Menampilkan satu baris data member
     private void cetakNode(NodeMember node) {
         Member data = node.getData();
-        if (data == null) {
-            System.out.println(node.getKey() + " | (Data member kosong)");
-            return;
-        }
-        String status;
+        String status = "Nonaktif";
         if (data.isStatusAktif()) {
             status = "Aktif";
-        } else {
-            status = "Nonaktif";
         }
         System.out.println(
-                data.getNomorMember()
-                        + " | " + data.getNama()
-                        + " | Paket: " + data.getJenisPaket()
-                        + " | Masa Aktif: " + data.getMasaAktif()
-                        + " | Status: " + status
+            data.getNomorMember()
+            + " | " + data.getNama()
+            + " | Paket: " + data.getJenisPaket()
+            + " | Masa Aktif: " + data.getMasaAktif()
+            + " | Status: " + status
         );
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan objek Member dengan key terkecil di BST,
-     *      atau null jika BST kosong.
-     */
+    // Mengambil member dengan key terkecil (iteratif dengan while)
     public Member cariMin() {
         if (root == null) {
             return null;
         }
-        NodeMember nodeMin = cariNodeMin(root);
-        return nodeMin.getData();
+        return cariNodeMin(root).getData();
     }
 
-    /*
-     * I.S. Subtree dengan akar node tidak null.
-     * F.S. Mengembalikan NodeMember dengan key terkecil (paling kiri) pada subtree.
-     */
+    // Mencari node paling kiri pada subtree
     private NodeMember cariNodeMin(NodeMember node) {
-        if (node.getLeft() == null) {
-            return node;
+        NodeMember current = node;
+        while (current.getLeft() != null) {
+            current = current.getLeft();
         }
-        return cariNodeMin(node.getLeft());
+        return current;
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan objek Member dengan key terbesar di BST,
-     *      atau null jika BST kosong.
-     */
+    // Mengambil member dengan key terbesar (iteratif dengan while)
     public Member cariMax() {
         if (root == null) {
             return null;
         }
-        NodeMember nodeMax = cariNodeMax(root);
-        return nodeMax.getData();
-    }
-
-    /*
-     * I.S. Subtree dengan akar node tidak null.
-     * F.S. Mengembalikan NodeMember dengan key terbesar (paling kanan) pada subtree.
-     */
-    private NodeMember cariNodeMax(NodeMember node) {
-        if (node.getRight() == null) {
-            return node;
+        NodeMember current = root;
+        while (current.getRight() != null) {
+            current = current.getRight();
         }
-        return cariNodeMax(node.getRight());
+        return current.getData();
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan tinggi pohon BST (0 jika kosong, 1 jika hanya terdiri dari satu node).
-     */
+    // Menghitung tinggi pohon (kosong = 0, satu node = 1)
     public int tinggi() {
         return tinggiRekursif(root);
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null).
-     * F.S. Mengembalikan tinggi subtree secara rekursif.
-     */
     private int tinggiRekursif(NodeMember node) {
         if (node == null) {
             return 0;
         }
-        int tinggiKiri = tinggiRekursif(node.getLeft());
-        int tinggiKanan = tinggiRekursif(node.getRight());
-        if (tinggiKiri > tinggiKanan) {
-            return tinggiKiri + 1;
-        } else {
-            return tinggiKanan + 1;
+        int kiri = tinggiRekursif(node.getLeft());
+        int kanan = tinggiRekursif(node.getRight());
+        if (kiri > kanan) {
+            return kiri + 1;
         }
+        return kanan + 1;
     }
 
-    /*
-     * I.S. BSTMember sudah terdefinisi.
-     * F.S. Mengembalikan total jumlah node yang ada di dalam BST.
-     */
+    // Menghitung total node di BST
     public int jumlahNode() {
         return jumlahNodeRekursif(root);
     }
 
-    /*
-     * I.S. Subtree dengan akar node terdefinisi (bisa null).
-     * F.S. Mengembalikan total jumlah node pada subtree secara rekursif.
-     */
     private int jumlahNodeRekursif(NodeMember node) {
         if (node == null) {
             return 0;
