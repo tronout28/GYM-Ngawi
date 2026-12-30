@@ -35,27 +35,21 @@ public class BSTMember {
         int hasilBanding = key.compareToIgnoreCase(node.getKey());
         if (hasilBanding == 0) {
             return node;
-        } else if (hasilBanding < 0) {
-            return cariNodeRekursif(node.getLeft(), key);
-        } else {
-            return cariNodeRekursif(node.getRight(), key);
         }
+        if (hasilBanding < 0) {
+            return cariNodeRekursif(node.getLeft(), key);
+        }
+        return cariNodeRekursif(node.getRight(), key);
     }
 
     public Member search(String nomorMember) {
         NodeMember hasil = cariNode(nomorMember);
-        if (hasil == null) {
-            return null;
-        }
-        return hasil.getData();
+        return hasil != null ? hasil.getData() : null;
     }
 
     public boolean nonaktifkanMember(String nomorMember) {
         Member member = search(nomorMember);
-        if (member == null) {
-            return false;
-        }
-        if (!member.isStatusAktif()) {
+        if (member == null || !member.isStatusAktif()) {
             return false;
         }
         member.setStatusAktif(false);
@@ -63,17 +57,11 @@ public class BSTMember {
     }
 
     public boolean insert(Member member) {
-        if (member == null) {
-            return false;
-        }
-        if (member.getNomorMember() == null) {
+        if (member == null || member.getNomorMember() == null) {
             return false;
         }
         String key = member.getNomorMember().trim();
-        if (key.isEmpty()) {
-            return false;
-        }
-        if (cariNode(key) != null) {
+        if (key.isEmpty() || cariNode(key) != null) {
             return false;
         }
         root = insertRekursif(root, key, member);
@@ -98,10 +86,7 @@ public class BSTMember {
             return false;
         }
         String key = nomorMember.trim();
-        if (key.isEmpty()) {
-            return false;
-        }
-        if (cariNode(key) == null) {
+        if (key.isEmpty() || cariNode(key) == null) {
             return false;
         }
         root = hapusRekursif(root, key);
@@ -121,22 +106,23 @@ public class BSTMember {
             if (node.getLeft() == null && node.getRight() == null) {
                 node.setData(null);
                 return null;
-            } else if (node.getLeft() == null) {
+            }
+            if (node.getLeft() == null) {
                 NodeMember pengganti = node.getRight();
                 node.setRight(null);
                 node.setData(null);
                 return pengganti;
-            } else if (node.getRight() == null) {
+            }
+            if (node.getRight() == null) {
                 NodeMember pengganti = node.getLeft();
                 node.setLeft(null);
                 node.setData(null);
                 return pengganti;
-            } else {
-                NodeMember pengganti = cariNodeMin(node.getRight());
-                node.setKey(pengganti.getKey());
-                node.setData(pengganti.getData());
-                node.setRight(hapusRekursif(node.getRight(), pengganti.getKey()));
             }
+            NodeMember pengganti = cariNodeMin(node.getRight());
+            node.setKey(pengganti.getKey());
+            node.setData(pengganti.getData());
+            node.setRight(hapusRekursif(node.getRight(), pengganti.getKey()));
         }
         return node;
     }
@@ -144,49 +130,81 @@ public class BSTMember {
     public void inOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            inOrderRekursif(root);
+            return;
         }
+        inOrderRekursif(root);
     }
 
     private void inOrderRekursif(NodeMember node) {
-        if (node != null) {
-            inOrderRekursif(node.getLeft());
-            cetakNode(node);
-            inOrderRekursif(node.getRight());
+        if (node == null) {
+            return;
         }
+        inOrderRekursif(node.getLeft());
+        cetakNode(node);
+        inOrderRekursif(node.getRight());
+    }
+
+    public void tampilkanSemuaBerdasarkanPrioritas() {
+        if (root == null) {
+            System.out.println("(BST kosong)");
+            return;
+        }
+        int[] urutanLevel = {
+                Member.getLevelPaket(Member.PAKET_VIP),
+                Member.getLevelPaket(Member.PAKET_PREMIUM),
+                Member.getLevelPaket(Member.PAKET_REGULER),
+                0
+        };
+        for (int level : urutanLevel) {
+            tampilkanBerdasarkanLevelRekursif(root, level);
+        }
+    }
+
+    private void tampilkanBerdasarkanLevelRekursif(NodeMember node, int targetLevel) {
+        if (node == null) {
+            return;
+        }
+        tampilkanBerdasarkanLevelRekursif(node.getLeft(), targetLevel);
+        Member data = node.getData();
+        int levelNode = data != null ? data.getPrioritasPaket() : 0;
+        if (levelNode == targetLevel) {
+            cetakNode(node);
+        }
+        tampilkanBerdasarkanLevelRekursif(node.getRight(), targetLevel);
     }
 
     public void preOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            preOrderRekursif(root);
+            return;
         }
+        preOrderRekursif(root);
     }
 
     private void preOrderRekursif(NodeMember node) {
-        if (node != null) {
-            cetakNode(node);
-            preOrderRekursif(node.getLeft());
-            preOrderRekursif(node.getRight());
+        if (node == null) {
+            return;
         }
+        cetakNode(node);
+        preOrderRekursif(node.getLeft());
+        preOrderRekursif(node.getRight());
     }
 
     public void postOrder() {
         if (root == null) {
             System.out.println("(BST kosong)");
-        } else {
-            postOrderRekursif(root);
+            return;
         }
+        postOrderRekursif(root);
     }
 
     private void postOrderRekursif(NodeMember node) {
-        if (node != null) {
-            postOrderRekursif(node.getLeft());
-            postOrderRekursif(node.getRight());
-            cetakNode(node);
+        if (node == null) {
+            return;
         }
+        postOrderRekursif(node.getLeft());
+        postOrderRekursif(node.getRight());
+        cetakNode(node);
     }
 
     private void cetakNode(NodeMember node) {
@@ -195,12 +213,7 @@ public class BSTMember {
             System.out.println(node.getKey() + " | (Data member kosong)");
             return;
         }
-        String status;
-        if (data.isStatusAktif()) {
-            status = "Aktif";
-        } else {
-            status = "Nonaktif";
-        }
+        String status = data.isStatusAktif() ? "Aktif" : "Nonaktif";
         System.out.println(
                 data.getNomorMember()
                         + " | " + data.getNama()
@@ -214,8 +227,7 @@ public class BSTMember {
         if (root == null) {
             return null;
         }
-        NodeMember nodeMin = cariNodeMin(root);
-        return nodeMin.getData();
+        return cariNodeMin(root).getData();
     }
 
     private NodeMember cariNodeMin(NodeMember node) {
@@ -229,8 +241,7 @@ public class BSTMember {
         if (root == null) {
             return null;
         }
-        NodeMember nodeMax = cariNodeMax(root);
-        return nodeMax.getData();
+        return cariNodeMax(root).getData();
     }
 
     private NodeMember cariNodeMax(NodeMember node) {
@@ -250,11 +261,7 @@ public class BSTMember {
         }
         int tinggiKiri = tinggiRekursif(node.getLeft());
         int tinggiKanan = tinggiRekursif(node.getRight());
-        if (tinggiKiri > tinggiKanan) {
-            return tinggiKiri + 1;
-        } else {
-            return tinggiKanan + 1;
-        }
+        return Math.max(tinggiKiri, tinggiKanan) + 1;
     }
 
     public int jumlahNode() {

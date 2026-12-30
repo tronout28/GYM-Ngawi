@@ -6,10 +6,6 @@ import model.Member;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Multi-Linked List (Bentuk II: 1-N) untuk mengelola relasi antara
- * ParentKelas (data kelas) dan ChildPeserta (nomorMember peserta kelas).
- */
 public class MLLKelas {
     private static final String[] URUTAN_HARI = {
             "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"
@@ -29,10 +25,6 @@ public class MLLKelas {
         return firstParent == null;
     }
 
-    /**
-     * Menyisipkan parent baru (Kelas) di akhir list parent.
-     * Menolak jika kelas null, kodeKelas kosong, atau kodeKelas sudah ada.
-     */
     public boolean insertLastParent(Kelas kelas) {
         if (kelas == null) {
             return false;
@@ -56,10 +48,6 @@ public class MLLKelas {
         return true;
     }
 
-    /**
-     * Menyisipkan child baru (nomorMember) di awal list child milik parent tertentu.
-     * Menolak jika parent tidak ditemukan, nomorMember kosong, atau sudah terdaftar di kelas tersebut.
-     */
     public boolean insertFirstChild(String kodeKelas, String nomorMember) {
         String idKelas = normalisasiId(kodeKelas);
         String idMember = normalisasiId(nomorMember);
@@ -78,9 +66,6 @@ public class MLLKelas {
         return true;
     }
 
-    /**
-     * Alias integrasi untuk mendaftarkan objek Member ke kelas melalui insertFirstChild.
-     */
     public boolean tambahPeserta(String kodeKelas, Member member) {
         if (member == null) {
             return false;
@@ -88,9 +73,6 @@ public class MLLKelas {
         return insertFirstChild(kodeKelas, member.getNomorMember());
     }
 
-    /**
-     * Menghapus satu node parent berdasarkan kodeKelas beserta seluruh child-nya.
-     */
     public boolean hapusParent(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty() || firstParent == null) {
@@ -120,18 +102,10 @@ public class MLLKelas {
         return true;
     }
 
-    /**
-     * Menghapus seluruh kemunculan child (nomorMember) dari semua parent.
-     * Mengembalikan true jika minimal satu relasi dihapus.
-     */
     public boolean hapusChild(String nomorMember) {
         return hapusMemberDariSemuaKelas(nomorMember) > 0;
     }
 
-    /**
-     * Menghapus seluruh relasi keikutsertaan member di semua parent dan
-     * mengembalikan jumlah relasi yang berhasil dihapus.
-     */
     public int hapusMemberDariSemuaKelas(String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (idMember.isEmpty()) {
@@ -149,9 +123,6 @@ public class MLLKelas {
         return jumlahDihapus;
     }
 
-    /**
-     * Menghapus relasi tertentu antara parent (kodeKelas) dan child (nomorMember).
-     */
     public boolean hapusRelasi(String kodeKelas, String nomorMember) {
         String idKelas = normalisasiId(kodeKelas);
         String idMember = normalisasiId(nomorMember);
@@ -166,9 +137,6 @@ public class MLLKelas {
         return hapusChildDariParent(parent, idMember);
     }
 
-    /**
-     * Mencari node ParentKelas berdasarkan kodeKelas.
-     */
     public ParentKelas findParent(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty()) {
@@ -185,17 +153,11 @@ public class MLLKelas {
         return null;
     }
 
-    /**
-     * Mencari objek Kelas berdasarkan kodeKelas.
-     */
     public Kelas cariKelas(String kodeKelas) {
         ParentKelas parent = findParent(kodeKelas);
         return parent != null ? parent.getKelas() : null;
     }
 
-    /**
-     * Mencari node ChildPeserta pada parent tertentu berdasarkan nomorMember.
-     */
     public ChildPeserta findChild(ParentKelas parent, String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (parent == null || idMember.isEmpty()) {
@@ -212,17 +174,11 @@ public class MLLKelas {
         return null;
     }
 
-    /**
-     * Mencari node ChildPeserta berdasarkan kodeKelas dan nomorMember.
-     */
     public ChildPeserta findChild(String kodeKelas, String nomorMember) {
         ParentKelas parent = findParent(kodeKelas);
         return findChild(parent, nomorMember);
     }
 
-    /**
-     * Mencari kemunculan pertama node ChildPeserta di seluruh parent berdasarkan nomorMember.
-     */
     public ChildPeserta findChildGlobal(String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (idMember.isEmpty()) {
@@ -240,38 +196,23 @@ public class MLLKelas {
         return null;
     }
 
-    /**
-     * Memeriksa apakah parent (kodeKelas) dan child (nomorMember) saling berelasi.
-     */
     public boolean isBerelasi(String kodeKelas, String nomorMember) {
         return findChild(kodeKelas, nomorMember) != null;
     }
 
-    /**
-     * Alias integrasi untuk mengecek apakah member sudah terdaftar pada kelas tertentu.
-     */
     public boolean isMemberTerdaftarDiKelas(String kodeKelas, String nomorMember) {
         return isBerelasi(kodeKelas, nomorMember);
     }
 
-    /**
-     * Menghitung jumlah child yang terdaftar pada satu parent (kodeKelas).
-     */
     public int hitungJumlahChild(String kodeKelas) {
         ParentKelas parent = findParent(kodeKelas);
         return hitungChildPadaParent(parent);
     }
 
-    /**
-     * Alias integrasi untuk menghitung jumlah peserta pada kelas tertentu.
-     */
     public int hitungPesertaKelas(String kodeKelas) {
         return hitungJumlahChild(kodeKelas);
     }
 
-    /**
-     * Menghitung jumlah parent (kelas) yang diikuti oleh satu child (nomorMember).
-     */
     public int hitungJumlahParent(String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (idMember.isEmpty()) {
@@ -289,16 +230,10 @@ public class MLLKelas {
         return total;
     }
 
-    /**
-     * Alias integrasi untuk menghitung jumlah kelas yang diikuti oleh satu member.
-     */
     public int hitungKelasDiikuti(String nomorMember) {
         return hitungJumlahParent(nomorMember);
     }
 
-    /**
-     * Menampilkan seluruh parent (Kelas) beserta daftar child (nomorMember) masing-masing.
-     */
     public void tampilkanSemua() {
         if (firstParent == null) {
             System.out.println("Belum ada kelas yang terdaftar.");
@@ -336,9 +271,6 @@ public class MLLKelas {
         }
     }
 
-    /**
-     * Mengambil daftar kelas yang diikuti oleh seorang member pada hari tertentu.
-     */
     public List<Kelas> getJadwalMemberPerHari(String nomorMember, String hari) {
         List<Kelas> hasil = new ArrayList<>();
         String idMember = normalisasiId(nomorMember);
@@ -358,9 +290,6 @@ public class MLLKelas {
         return hasil;
     }
 
-    /**
-     * Menampilkan jadwal kelas lengkap per hari (Senin - Minggu) untuk satu member.
-     */
     public void tampilkanJadwalMemberPerHari(String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (idMember.isEmpty()) {
@@ -396,9 +325,6 @@ public class MLLKelas {
         }
     }
 
-    /**
-     * Menampilkan jadwal kelas untuk satu member pada satu hari tertentu.
-     */
     public void tampilkanJadwalMemberPerHari(String nomorMember, String hari) {
         String idMember = normalisasiId(nomorMember);
         String targetHari = normalisasiId(hari);

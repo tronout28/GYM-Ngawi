@@ -2,10 +2,6 @@ package mll;
 
 import model.Kelas;
 
-/**
- * Node parent pada Multi-Linked List (Bentuk II) yang menyimpan data Kelas,
- * pointer ke ChildPeserta pertama, dan pointer ke ParentKelas berikutnya.
- */
 public class ParentKelas {
     private Kelas kelas;
     private ChildPeserta firstChild;

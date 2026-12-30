@@ -7,20 +7,11 @@ import mll.ParentKelas;
 import model.Kelas;
 import model.Member;
 
-/**
- * Antrean prioritas (linked list terurut) untuk waiting list kelas gym.
- * Urutan prioritas: VIP (3) > Premium (2) > Reguler (1).
- * Jika prioritas sama, urutan mengikuti waktuDaftar (first come, first served).
- */
 public class PriorityQueue {
     private NodeQueue head;
     private int size;
     private long counterWaktu;
 
-    /*
-     * I.S. Objek PriorityQueue belum terbentuk.
-     * F.S. Terbentuk PriorityQueue kosong dengan head bernilai null, size 0, dan counterWaktu 0.
-     */
     public PriorityQueue() {
         this.head = null;
         this.size = 0;
@@ -39,12 +30,6 @@ public class PriorityQueue {
         return size;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi; objek member dan kelas diberikan.
-     * F.S. Jika valid dan belum ada entri duplikat (nomorMember, kodeKelas),
-     *      node baru disisipkan sesuai prioritas dan waktuDaftar lalu mengembalikan true.
-     *      Jika tidak valid atau duplikat, antrean tidak berubah dan mengembalikan false.
-     */
     public boolean enqueue(Member member, Kelas kelas) {
         if (member == null || kelas == null) {
             return false;
@@ -52,11 +37,6 @@ public class PriorityQueue {
         return enqueue(member.getNomorMember(), kelas.getKodeKelas(), member.getJenisPaket());
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi; nomorMember, kodeKelas, dan jenisPaket diberikan.
-     * F.S. Waktu daftar ditetapkan secara monotonik (counterWaktu + 1), lalu node disisipkan
-     *      secara terurut berdasarkan prioritas dan waktuDaftar.
-     */
     public boolean enqueue(String nomorMember, String kodeKelas, String jenisPaket) {
         long waktuBerikutnya = counterWaktu + 1;
         boolean berhasil = enqueue(nomorMember, kodeKelas, jenisPaket, waktuBerikutnya);
@@ -66,11 +46,6 @@ public class PriorityQueue {
         return berhasil;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi; nomorMember, kodeKelas, jenisPaket, dan waktuDaftar diberikan.
-     * F.S. Jika input valid dan pasangan (nomorMember, kodeKelas) belum ada di antrean,
-     *      node baru disisipkan sesuai urutan VIP > Premium > Reguler, lalu waktuDaftar terkecil (FCFS).
-     */
     public boolean enqueue(String nomorMember, String kodeKelas, String jenisPaket, long waktuDaftar) {
         String idMember = normalisasiId(nomorMember);
         String idKelas = normalisasiId(kodeKelas);
@@ -104,11 +79,6 @@ public class PriorityQueue {
         return true;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi.
-     * F.S. Menghapus dan mengembalikan node teratas (prioritas tertinggi dan paling awal mendaftar),
-     *      atau null jika antrean kosong.
-     */
     public NodeQueue dequeue() {
         if (head == null) {
             return null;
@@ -120,11 +90,6 @@ public class PriorityQueue {
         return teratas;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan kodeKelas diberikan.
-     * F.S. Menghapus dan mengembalikan node dengan prioritas tertinggi dan waktuDaftar terkecil
-     *      yang menunggu pada kelas tersebut, atau null jika tidak ditemukan.
-     */
     public NodeQueue dequeueUntukKelas(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty() || head == null) {
@@ -152,18 +117,10 @@ public class PriorityQueue {
         return curr;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi.
-     * F.S. Mengembalikan node teratas tanpa menghapusnya, atau null jika kosong.
-     */
     public NodeQueue peek() {
         return head;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan kodeKelas diberikan.
-     * F.S. Mengembalikan node teratas untuk kodeKelas tanpa menghapusnya, atau null jika tidak ada.
-     */
     public NodeQueue peekUntukKelas(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty()) {
@@ -179,10 +136,6 @@ public class PriorityQueue {
         return null;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi; nomorMember dan kodeKelas diberikan.
-     * F.S. Mengembalikan true jika pasangan (nomorMember, kodeKelas) sudah berada di antrean.
-     */
     public boolean contains(String nomorMember, String kodeKelas) {
         String idMember = normalisasiId(nomorMember);
         String idKelas = normalisasiId(kodeKelas);
@@ -200,10 +153,6 @@ public class PriorityQueue {
         return false;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan nomorMember diberikan.
-     * F.S. Menghapus seluruh entri antrean milik nomorMember dan mengembalikan jumlah entri yang dihapus.
-     */
     public int hapusMember(String nomorMember) {
         String idMember = normalisasiId(nomorMember);
         if (idMember.isEmpty() || head == null) {
@@ -232,10 +181,6 @@ public class PriorityQueue {
         return jumlahDihapus;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan kodeKelas diberikan.
-     * F.S. Menghapus seluruh entri antrean untuk kodeKelas dan mengembalikan jumlah entri yang dihapus.
-     */
     public int hapusKelas(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty() || head == null) {
@@ -264,11 +209,6 @@ public class PriorityQueue {
         return jumlahDihapus;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi; nomorMember dan kodeKelas diberikan.
-     * F.S. Menghapus entri tertentu milik pasangan (nomorMember, kodeKelas) dan mengembalikan
-     *      true jika berhasil dihapus atau false jika tidak ditemukan.
-     */
     public boolean hapusEntri(String nomorMember, String kodeKelas) {
         String idMember = normalisasiId(nomorMember);
         String idKelas = normalisasiId(kodeKelas);
@@ -295,10 +235,6 @@ public class PriorityQueue {
         return false;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan kodeKelas diberikan.
-     * F.S. Mengembalikan jumlah member yang sedang menunggu pada kelas tersebut.
-     */
     public int hitungAntreanKelas(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty()) {
@@ -315,13 +251,6 @@ public class PriorityQueue {
         return total;
     }
 
-    /*
-     * I.S. PriorityQueue, mllKelas, dan bstMember terdefinisi; kodeKelas diberikan.
-     * F.S. Jika terdapat kursi kosong di kelas tersebut, memindahkan satu member teratas
-     *      yang valid dari antrean tunggu ke kelas (MLLKelas) lalu mengembalikan node tersebut.
-     *      Kandidat yang tidak lagi valid (nonaktif/terhapus/tidak memenuhi syarat) dilewati
-     *      dan dikeluarkan dari antrean. Mengembalikan null jika tidak ada member yang dipindahkan.
-     */
     public NodeQueue prosesKursiKosong(String kodeKelas, MLLKelas mllKelas, BSTMember bstMember) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty() || mllKelas == null || bstMember == null) {
@@ -392,11 +321,6 @@ public class PriorityQueue {
         }
     }
 
-    /*
-     * I.S. PriorityQueue, mllKelas, dan bstMember terdefinisi; kodeKelas diberikan.
-     * F.S. Memindahkan member teratas yang valid dari antrean tunggu ke kelas selama
-     *      masih tersedia kursi kosong. Mengembalikan jumlah member yang berhasil dipindahkan.
-     */
     public int isiSemuaKursiKosong(String kodeKelas, MLLKelas mllKelas, BSTMember bstMember) {
         int dipindahkan = 0;
         while (prosesKursiKosong(kodeKelas, mllKelas, bstMember) != null) {
@@ -405,11 +329,6 @@ public class PriorityQueue {
         return dipindahkan;
     }
 
-    /*
-     * I.S. PriorityQueue, mllKelas, dan bstMember terdefinisi.
-     * F.S. Memeriksa seluruh kelas di MLLKelas dan mengisi setiap kursi kosong dari antrean tunggu.
-     *      Mengembalikan total seluruh member yang berhasil dipindahkan ke kelas.
-     */
     public int isiSemuaKursiKosongSemuaKelas(MLLKelas mllKelas, BSTMember bstMember) {
         if (mllKelas == null || bstMember == null) {
             return 0;
@@ -427,10 +346,6 @@ public class PriorityQueue {
         return totalDipindahkan;
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi.
-     * F.S. Menampilkan seluruh isi antrean tunggu global sesuai urutan prioritas.
-     */
     public void tampilkanAntrean() {
         if (head == null) {
             System.out.println("(Antrean tunggu kosong)");
@@ -450,10 +365,6 @@ public class PriorityQueue {
         }
     }
 
-    /*
-     * I.S. PriorityQueue terdefinisi dan kodeKelas diberikan.
-     * F.S. Menampilkan isi antrean tunggu khusus untuk kelas tersebut sesuai urutan prioritas.
-     */
     public void tampilkanAntreanKelas(String kodeKelas) {
         String idKelas = normalisasiId(kodeKelas);
         if (idKelas.isEmpty()) {
@@ -479,10 +390,6 @@ public class PriorityQueue {
         }
     }
 
-    /*
-     * Mengembalikan true jika node a harus berada di depan node b:
-     * prioritas lebih tinggi terlebih dahulu, lalu waktuDaftar lebih kecil (FCFS).
-     */
     private boolean isLebihPrioritas(NodeQueue a, NodeQueue b) {
         if (a.getPrioritas() != b.getPrioritas()) {
             return a.getPrioritas() > b.getPrioritas();
