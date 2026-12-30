@@ -12,13 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-
-/**
- * Fitur pelaporan dan pengelolaan kelas:
- * - Menampilkan instruktur dengan total peserta terbanyak
- * - Menampilkan daftar antrean tunggu untuk setiap kelas
- * - Helper pengelolaan kelas, pelepasan peserta, dan pengisian kursi kosong dari antrean
- */
 public class FiturKelas {
     private static class RekapInstruktur {
         private final String namaTampil;
@@ -42,10 +35,6 @@ public class FiturKelas {
         this.antrean = Objects.requireNonNull(antrean, "PriorityQueue tidak boleh null");
     }
 
-    /**
-     * Menampilkan instruktur dengan total peserta terbanyak dari seluruh kelas pada MLLKelas.
-     * Mendukung kondisi seri (lebih dari satu instruktur dengan total peserta tertinggi yang sama).
-     */
     public void tampilkanInstrukturTerbanyak() {
         System.out.println("=== Instruktur dengan Total Peserta Terbanyak ===");
         if (mllKelas.isEmpty()) {
@@ -107,10 +96,6 @@ public class FiturKelas {
         }
     }
 
-    /**
-     * Menampilkan daftar antrean tunggu untuk setiap kelas sesuai urutan prioritas
-     * (VIP > Premium > Reguler, lalu waktu daftar paling awal).
-     */
     public void tampilkanAntreanSemuaKelas() {
         System.out.println("=== Daftar Antrean Tunggu Setiap Kelas ===");
         if (mllKelas.isEmpty()) {
@@ -142,9 +127,6 @@ public class FiturKelas {
         }
     }
 
-    /**
-     * Menampilkan daftar antrean tunggu untuk satu kelas tertentu.
-     */
     public void tampilkanAntreanKelas(String kodeKelas) {
         if (kodeKelas == null || kodeKelas.trim().isEmpty()) {
             System.out.println("Gagal: Kode kelas tidak boleh kosong.");
@@ -169,9 +151,6 @@ public class FiturKelas {
         cetakDetailAntreanKelas(idKelas);
     }
 
-    /**
-     * Menambahkan kelas baru ke MLLKelas dengan validasi dasar.
-     */
     public boolean tambahKelas(Kelas kelas) {
         if (kelas == null) {
             System.out.println("Gagal: Data kelas tidak boleh kosong.");
@@ -212,9 +191,6 @@ public class FiturKelas {
         return true;
     }
 
-    /**
-     * Menghapus kelas dari MLLKelas sekaligus membersihkan entri antrean tunggu kelas tersebut.
-     */
     public boolean hapusKelas(String kodeKelas) {
         if (kodeKelas == null || kodeKelas.trim().isEmpty()) {
             System.out.println("Gagal: Kode kelas tidak boleh kosong.");
@@ -232,10 +208,6 @@ public class FiturKelas {
         return true;
     }
 
-    /**
-     * Mengeluarkan peserta dari suatu kelas lalu otomatis memproses kursi kosong
-     * dari antrean prioritas jika ada member yang menunggu.
-     */
     public boolean keluarkanPesertaDanIsiKursi(String nomorMember, String kodeKelas) {
         if (nomorMember == null || nomorMember.trim().isEmpty()) {
             System.out.println("Gagal: Nomor member tidak boleh kosong.");
@@ -271,9 +243,6 @@ public class FiturKelas {
         return true;
     }
 
-    /**
-     * Memproses pengisian kursi kosong dari antrean tunggu untuk satu kelas tertentu.
-     */
     public int prosesKursiKosongKelas(String kodeKelas) {
         if (kodeKelas == null || kodeKelas.trim().isEmpty()) {
             System.out.println("Gagal: Kode kelas tidak boleh kosong.");
@@ -295,9 +264,6 @@ public class FiturKelas {
         return dipindahkan;
     }
 
-    /**
-     * Memproses pengisian kursi kosong dari antrean tunggu untuk seluruh kelas.
-     */
     public int prosesSemuaKursiKosong() {
         int dipindahkan = antrean.isiSemuaKursiKosongSemuaKelas(mllKelas, bstMember);
         if (dipindahkan == 0) {

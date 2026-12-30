@@ -1,9 +1,5 @@
 package mll;
 
-/**
- * Node child pada Multi-Linked List (Bentuk II) yang merepresentasikan
- * peserta (member) yang terdaftar pada suatu ParentKelas.
- */
 public class ChildPeserta {
     private String nomorMember;
     private ChildPeserta next;

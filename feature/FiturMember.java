@@ -27,18 +27,6 @@ public class FiturMember {
         this.antrean = Objects.requireNonNull(antrean, "PriorityQueue tidak boleh null");
     }
 
-    /**
-     * Mendaftarkan member ke suatu kelas pada MLL Bentuk II (1-N: ParentKelas -> List ChildPeserta).
-     * Urutan validasi:
-     * 1. Input dan keberadaan member di BSTMember
-     * 2. Status aktif member
-     * 3. Validitas jenis paket member (Reguler, Premium, VIP)
-     * 4. Keberadaan kelas di MLLKelas dan validitas kapasitas
-     * 5. Validasi akses paket member terhadap paket minimum kelas
-     * 6. Pencegahan duplikasi pendaftaran di kelas yang sama
-     * 7. Batas maksimal 2 kelas untuk member Reguler
-     * 8. Pengecekan kapasitas; jika penuh, member dimasukkan ke PriorityQueue global
-     */
     public HasilPendaftaran daftarMemberKeKelas(String nomorMember, String kodeKelas) {
         if (nomorMember == null || nomorMember.trim().isEmpty()) {
             System.out.println("Gagal: Nomor member tidak boleh kosong.");
@@ -138,10 +126,6 @@ public class FiturMember {
         return HasilPendaftaran.BERHASIL_DAFTAR;
     }
 
-    /**
-     * Menonaktifkan member pada BSTMember dan menghapus seluruh relasi keikutsertaannya
-     * di semua ParentKelas pada MLLKelas (Bentuk II) serta dari antrean global PriorityQueue.
-     */
     public boolean nonaktifkanMember(String nomorMember) {
         if (nomorMember == null || nomorMember.trim().isEmpty()) {
             System.out.println("Gagal: Nomor member tidak boleh kosong.");

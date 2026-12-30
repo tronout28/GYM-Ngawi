@@ -91,7 +91,6 @@ public class Main {
     }
 
     private static void inisialisasiDataAwal() {
-        // Data awal member
         bstMember.insert(new Member("M005", "Andi Pratama", Member.PAKET_REGULER, "2027-06-30"));
         bstMember.insert(new Member("M002", "Budi Santoso", Member.PAKET_PREMIUM, "2027-08-15"));
         bstMember.insert(new Member("M008", "Citra Dewi", Member.PAKET_VIP, "2027-12-31"));
@@ -101,14 +100,12 @@ public class Main {
         bstMember.insert(new Member("M003", "Gita Lestari", Member.PAKET_REGULER, "2027-04-30"));
         bstMember.insert(new Member("M006", "Hendra Wijaya", Member.PAKET_VIP, "2027-10-15"));
 
-        // Data awal kelas (ParentKelas pada MLL One-to-Many)
         mllKelas.insertLastParent(new Kelas("K01", "Yoga Pagi", "Coach Rina", "Senin", 2, Member.PAKET_REGULER));
         mllKelas.insertLastParent(new Kelas("K02", "HIIT Kardio", "Coach Bima", "Selasa", 2, Member.PAKET_PREMIUM));
         mllKelas.insertLastParent(new Kelas("K03", "Angkat Beban", "Coach Bima", "Rabu", 2, Member.PAKET_REGULER));
         mllKelas.insertLastParent(new Kelas("K04", "Pilates VIP", "Coach Rina", "Kamis", 1, Member.PAKET_VIP));
         mllKelas.insertLastParent(new Kelas("K05", "Zumba Sore", "Coach Siska", "Jumat", 3, Member.PAKET_REGULER));
 
-        // Simulasi pendaftaran awal relasi Parent (Kelas) -> Child (Member)
         System.out.println("=== Memuat Simulasi Data Awal ===");
         fiturMember.daftarMemberKeKelas("M005", "K01");
         fiturMember.daftarMemberKeKelas("M001", "K01");
@@ -165,7 +162,7 @@ public class Main {
     private static void menuCariAtauLihatMember(Scanner scanner) {
         System.out.println("=== Cari / Lihat Member ===");
         System.out.println("1. Cari Member berdasarkan Nomor Member");
-        System.out.println("2. Lihat Semua Member (In-Order)");
+        System.out.println("2. Lihat Semua Member (Urut Prioritas)");
         Integer opsi = bacaInt(scanner, "Pilihan (1-2): ");
         if (opsi == null) {
             return;
@@ -186,8 +183,8 @@ public class Main {
             System.out.println("Ditemukan: " + hasil);
             System.out.println("Jumlah kelas diikuti: " + mllKelas.hitungKelasDiikuti(nomor));
         } else if (opsi == 2) {
-            System.out.println("=== Daftar Semua Member ===");
-            bstMember.inOrder();
+            System.out.println("=== Daftar Semua Member (VIP - Premium - Reguler) ===");
+            bstMember.tampilkanSemuaBerdasarkanPrioritas();
         } else {
             System.out.println("Pilihan tidak valid.");
         }
